@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -263,10 +263,16 @@ private fun PageTexts(page: Int) {
 
 @Composable
 private fun OnboardingPageSinglePane(page: Int) {
-    Column(Modifier.fillMaxSize()) {
-        PageStage(page, Modifier.fillMaxWidth().weight(1f).heightIn(max = 420.dp))
-        Spacer(Modifier.height(24.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { PageTexts(page) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val stageHeight = (maxHeight * 0.5f).coerceIn(220.dp, 420.dp)
+        CenteredScrollColumn(
+            modifier = Modifier.fillMaxSize(),
+            spacing = 10.dp,
+        ) {
+            PageStage(page, Modifier.fillMaxWidth().height(stageHeight))
+            Spacer(Modifier.height(14.dp))
+            PageTexts(page)
+        }
     }
 }
 

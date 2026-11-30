@@ -1,6 +1,7 @@
 package ua.chnu.kmp.presentation.login
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,15 +22,19 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -42,7 +47,10 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.rememberResourceEnvironment
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ua.chnu.kmp.presentation.theme.RetroTheme
@@ -50,13 +58,16 @@ import ua.chnu.kmp.presentation.ui.CenteredScrollColumn
 import ua.chnu.kmp.presentation.ui.ObserveEvents
 import ua.chnu.kmp.presentation.ui.isTwoPaneLayout
 import ua.chnu.kmp.presentation.ui.components.Keycap
+import ua.chnu.kmp.presentation.ui.components.RetroSnackbarHost
 import ua.chnu.kmp.presentation.ui.components.dashedBorder
 import ua.chnu.kmp.resources.Res
+import ua.chnu.kmp.resources.login_no_account
 import ua.chnu.kmp.resources.login_password
 import ua.chnu.kmp.resources.login_quote
 import ua.chnu.kmp.resources.login_quote_author
 import ua.chnu.kmp.resources.login_password_hint
 import ua.chnu.kmp.resources.login_sign_in
+import ua.chnu.kmp.resources.login_signing_in
 import ua.chnu.kmp.resources.login_subtitle
 import ua.chnu.kmp.resources.login_title
 import ua.chnu.kmp.resources.login_username
@@ -65,26 +76,42 @@ import ua.chnu.kmp.resources.login_username_hint
 @Composable
 fun LoginScreen(
     onNavigateToMain: () -> Unit,
+    onNavigateToRegister: () -> Unit,
     viewModel: LoginViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val environment = rememberResourceEnvironment()
 
     ObserveEvents(viewModel.events) { event ->
         when (event) {
             LoginEvent.NavigateToMain -> onNavigateToMain()
+            is LoginEvent.ShowError -> scope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar(getString(environment, event.message))
+            }
         }
     }
 
-    LoginContent(
-        state = state,
-        onAction = viewModel::onAction,
-    )
+    Box(Modifier.fillMaxSize()) {
+        LoginContent(
+            state = state,
+            onAction = viewModel::onAction,
+            onNavigateToRegister = onNavigateToRegister,
+        )
+        RetroSnackbarHost(
+            state = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter).systemBarsPadding().imePadding(),
+        )
+    }
 }
 
 @Composable
 private fun LoginContent(
     state: LoginState,
     onAction: (LoginAction) -> Unit,
+    onNavigateToRegister: () -> Unit,
 ) {
     val colors = RetroTheme.colors
     val focusManager = LocalFocusManager.current
@@ -121,15 +148,26 @@ private fun LoginContent(
         )
     }
     val signIn: @Composable () -> Unit = {
-        Keycap(
-            modifier = Modifier.fillMaxWidth().height(61.dp),
-            onClick = { onAction(LoginAction.OnSignIn) },
-            color = colors.rust,
-            contentColor = colors.onRust,
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Keycap(
+                modifier = Modifier.fillMaxWidth().height(61.dp),
+                onClick = { onAction(LoginAction.OnSignIn) },
+                color = colors.rust,
+                contentColor = colors.onRust,
+            ) {
+                Text(
+                    text = stringResource(if (state.isLoading) Res.string.login_signing_in else Res.string.login_sign_in),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
             Text(
-                text = stringResource(Res.string.login_sign_in),
-                style = MaterialTheme.typography.titleMedium,
+                text = stringResource(Res.string.login_no_account),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.rust,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button, onClick = onNavigateToRegister)
+                    .padding(vertical = 8.dp),
             )
         }
     }
@@ -150,7 +188,7 @@ private fun LoginContent(
 }
 
 @Composable
-private fun Logo() {
+internal fun Logo() {
     Text(
         text = buildAnnotatedString {
             append("KEY")
@@ -260,7 +298,7 @@ private val FormMaxWidth = 520.dp
 private val SinglePaneMaxWidth = 420.dp
 
 @Composable
-private fun LoginField(
+internal fun LoginField(
     label: StringResource,
     hint: StringResource,
     value: String,

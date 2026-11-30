@@ -9,4 +9,5 @@ internal data class LoginState(
     val password: String = "",
     val usernameError: StringResource? = null,
     val passwordError: StringResource? = null,
+    val isLoading: Boolean = false,
 )

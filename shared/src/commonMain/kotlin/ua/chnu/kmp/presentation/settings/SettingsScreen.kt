@@ -47,6 +47,7 @@ import ua.chnu.kmp.resources.settings_footer
 import ua.chnu.kmp.resources.settings_language
 import ua.chnu.kmp.resources.settings_notifications
 import ua.chnu.kmp.resources.settings_onboarding
+import ua.chnu.kmp.resources.settings_sign_out
 import ua.chnu.kmp.resources.settings_theme
 import ua.chnu.kmp.resources.settings_title
 import ua.chnu.kmp.resources.theme_dark
@@ -67,7 +68,10 @@ private val AppLanguage.displayName: StringResource
     }
 
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel = koinViewModel()) {
+fun SettingsScreen(
+    onSignedOut: () -> Unit,
+    viewModel: SettingsViewModel = koinViewModel(),
+) {
     val preferences by viewModel.preferences.collectAsStateWithLifecycle()
     val currentLanguage = effectiveLanguage(preferences.language)
     val colors = RetroTheme.colors
@@ -172,6 +176,15 @@ fun SettingsScreen(viewModel: SettingsViewModel = koinViewModel()) {
                     Icon(painterResource(Res.drawable.ic_chevron_right), contentDescription = null, modifier = Modifier.size(20.dp))
                 }
             }
+        }
+
+        Keycap(
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            onClick = { viewModel.onSignOut(onSignedOut) },
+            shape = RoundedCornerShape(18.dp),
+            depth = 4.dp,
+        ) {
+            Text(stringResource(Res.string.settings_sign_out), style = MaterialTheme.typography.titleSmall)
         }
 
         Text(

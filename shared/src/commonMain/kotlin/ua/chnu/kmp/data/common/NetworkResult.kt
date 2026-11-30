@@ -4,11 +4,12 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
 
 internal sealed class NetworkResult<out T>  {
     data class Success<T>(val data: T) : NetworkResult<T>()
-    data class Failure(val errorMessage: String) : NetworkResult<Nothing>()
+    data class Failure(val errorMessage: String, val code: Int? = null) : NetworkResult<Nothing>()
 }
 
 internal inline fun <T, R> NetworkResult<T>.map(transform: (T) -> R): NetworkResult<R> {
@@ -30,7 +31,7 @@ internal suspend inline fun <reified T> HttpResponse.handleResponse(): NetworkRe
         }
         else -> {
             val errorBody = bodyAsText()
-            NetworkResult.Failure("Error ${status.value}: $errorBody")
+            NetworkResult.Failure("Error ${status.value}: $errorBody", status.value)
         }
     }
 }
@@ -41,6 +42,8 @@ internal suspend inline fun <reified T> HttpClient.safeRequest(
     return try {
         val response = block()
         response.handleResponse<T>()
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         NetworkResult.Failure("Network error: ${e.message}")
     }

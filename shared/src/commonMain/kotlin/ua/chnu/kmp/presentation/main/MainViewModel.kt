@@ -13,17 +13,21 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import ua.chnu.kmp.domain.auth.CheckSessionUseCase
+import ua.chnu.kmp.domain.auth.ObserveSessionExpiredUseCase
 import ua.chnu.kmp.domain.cart.CartRepository
 import ua.chnu.kmp.domain.onboarding.check.CheckOnboardingUseCase
 
 class MainViewModel internal constructor(
     cartRepository: CartRepository,
     private val checkOnboardingUseCase: CheckOnboardingUseCase,
+    private val checkSessionUseCase: CheckSessionUseCase,
+    private val observeSessionExpiredUseCase: ObserveSessionExpiredUseCase,
 ) : ViewModel() {
 
     private val logger = Logger.withTag("Navigation")
 
-    private val _selectedTab = MutableStateFlow(MainTab.CATALOG)
+    private val _selectedTab = MutableStateFlow(MainTab.HOME)
     val selectedTab: StateFlow<MainTab> = _selectedTab.asStateFlow()
 
     val cartCount: StateFlow<Int> = cartRepository.items
@@ -35,6 +39,7 @@ class MainViewModel internal constructor(
 
     init {
         checkOnboarding()
+        observeSessionExpired()
     }
 
     fun selectTab(tab: MainTab) {
@@ -44,12 +49,24 @@ class MainViewModel internal constructor(
         }
     }
 
+    private fun observeSessionExpired() {
+        viewModelScope.launch {
+            observeSessionExpiredUseCase().collect {
+                logger.i { "Session expired, open login" }
+                _events.trySend(MainEvent.NavigateToLogin)
+            }
+        }
+    }
+
     private fun checkOnboarding() {
         viewModelScope.launch {
             checkOnboardingUseCase().collect { completed ->
                 if (!completed) {
                     logger.i { "Onboarding is not completed, open it" }
                     _events.trySend(MainEvent.NavigateToOnboarding)
+                } else if (!checkSessionUseCase()) {
+                    logger.i { "No valid session, open login" }
+                    _events.trySend(MainEvent.NavigateToLogin)
                 }
             }
         }

@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,23 +43,24 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ua.chnu.kmp.presentation.builder.BuilderScreen
 import ua.chnu.kmp.presentation.cart.CartScreen
-import ua.chnu.kmp.presentation.catalog.CatalogScreen
+import ua.chnu.kmp.presentation.products.ProductsScreen
 import ua.chnu.kmp.presentation.settings.SettingsScreen
 import ua.chnu.kmp.presentation.theme.RetroTheme
 import ua.chnu.kmp.presentation.ui.ObserveEvents
 import ua.chnu.kmp.presentation.ui.components.Keycap
+import ua.chnu.kmp.presentation.ui.components.RetroSnackbarHost
 import ua.chnu.kmp.resources.Res
 import ua.chnu.kmp.resources.ic_cart
-import ua.chnu.kmp.resources.ic_grid
+import ua.chnu.kmp.resources.ic_home
 import ua.chnu.kmp.resources.ic_settings
 import ua.chnu.kmp.resources.ic_sliders
 import ua.chnu.kmp.resources.nav_builder
 import ua.chnu.kmp.resources.nav_cart
-import ua.chnu.kmp.resources.nav_catalog
+import ua.chnu.kmp.resources.nav_home
 import ua.chnu.kmp.resources.nav_settings
 
 enum class MainTab(val label: StringResource, val icon: DrawableResource) {
-    CATALOG(Res.string.nav_catalog, Res.drawable.ic_grid),
+    HOME(Res.string.nav_home, Res.drawable.ic_home),
     BUILDER(Res.string.nav_builder, Res.drawable.ic_sliders),
     CART(Res.string.nav_cart, Res.drawable.ic_cart),
     SETTINGS(Res.string.nav_settings, Res.drawable.ic_settings),
@@ -69,11 +69,13 @@ enum class MainTab(val label: StringResource, val icon: DrawableResource) {
 @Composable
 fun MainScreen(
     onNavigateToOnboarding: () -> Unit,
+    onNavigateToLogin: () -> Unit,
     viewModel: MainViewModel = koinViewModel(),
 ) {
     ObserveEvents(viewModel.events) { event ->
         when (event) {
             MainEvent.NavigateToOnboarding -> onNavigateToOnboarding()
+            MainEvent.NavigateToLogin -> onNavigateToLogin()
         }
     }
 
@@ -83,22 +85,7 @@ fun MainScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = {
-            SnackbarHost(snackbarHostState) { data ->
-                Keycap(
-                    modifier = Modifier.padding(horizontal = 20.dp).fillMaxWidth(),
-                    color = RetroTheme.colors.inverse,
-                    contentColor = RetroTheme.colors.onInverse,
-                    depth = 4.dp,
-                ) {
-                    Text(
-                        text = data.visuals.message,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    )
-                }
-            }
-        },
+        snackbarHost = { RetroSnackbarHost(snackbarHostState) },
         bottomBar = {
             RetroBottomBar(selected = tab, cartCount = cartCount, onSelect = viewModel::selectTab)
         },
@@ -110,21 +97,21 @@ fun MainScreen(
                 .consumeWindowInsets(padding),
         ) {
             when (tab) {
-                MainTab.CATALOG -> CatalogScreen(
+                MainTab.HOME -> ProductsScreen(
                     snackbarHostState = snackbarHostState,
                     cartCount = cartCount,
-                    onOpenBuilder = { viewModel.selectTab(MainTab.BUILDER) },
                     onOpenCart = { viewModel.selectTab(MainTab.CART) },
+                    onNavigateToLogin = onNavigateToLogin,
                 )
                 MainTab.BUILDER -> BuilderScreen(
                     snackbarHostState = snackbarHostState,
-                    onBack = { viewModel.selectTab(MainTab.CATALOG) },
+                    onBack = { viewModel.selectTab(MainTab.HOME) },
                 )
                 MainTab.CART -> CartScreen(
                     snackbarHostState = snackbarHostState,
-                    onGoToCatalog = { viewModel.selectTab(MainTab.CATALOG) },
+                    onGoToCatalog = { viewModel.selectTab(MainTab.HOME) },
                 )
-                MainTab.SETTINGS -> SettingsScreen()
+                MainTab.SETTINGS -> SettingsScreen(onSignedOut = onNavigateToLogin)
             }
         }
     }

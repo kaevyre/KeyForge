@@ -15,6 +15,7 @@ import kotlinx.serialization.modules.subclass
 import ua.chnu.kmp.presentation.login.LoginScreen
 import ua.chnu.kmp.presentation.main.MainScreen
 import ua.chnu.kmp.presentation.onboarding.OnboardingScreen
+import ua.chnu.kmp.presentation.register.RegisterScreen
 
 private val navigationConfig = SavedStateConfiguration {
     serializersModule = SerializersModule {
@@ -22,6 +23,7 @@ private val navigationConfig = SavedStateConfiguration {
             subclass(Route.Main::class, Route.Main.serializer())
             subclass(Route.Onboarding::class, Route.Onboarding.serializer())
             subclass(Route.Login::class, Route.Login.serializer())
+            subclass(Route.Register::class, Route.Register.serializer())
         }
     }
 }
@@ -41,6 +43,7 @@ fun AppNavigation() {
             entry<Route.Main> {
                 MainScreen(
                     onNavigateToOnboarding = { backStack.replaceWith(Route.Onboarding) },
+                    onNavigateToLogin = { backStack.replaceWith(Route.Login) },
                 )
             }
             entry<Route.Onboarding> {
@@ -51,6 +54,12 @@ fun AppNavigation() {
             entry<Route.Login> {
                 LoginScreen(
                     onNavigateToMain = { backStack.replaceWith(Route.Main) },
+                    onNavigateToRegister = { backStack.replaceWith(Route.Register) },
+                )
+            }
+            entry<Route.Register> {
+                RegisterScreen(
+                    onNavigateToLogin = { backStack.replaceWith(Route.Login) },
                 )
             }
         },
