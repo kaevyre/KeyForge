@@ -23,13 +23,14 @@ const val DATABASE_FILE_NAME = "keyforge.db"
         SavedProductEntity::class,
         ProductNoteEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         // 1 -> 2: saved_products.is_active (NOT NULL DEFAULT 1)
         AutoMigration(from = 1, to = 2),
         // 2 -> 3: saved_products.stock -> stock_quantity (перейменування потребує spec)
         AutoMigration(from = 2, to = 3, spec = Migration2To3::class),
+        // 3 -> 4: ручна міграція MIGRATION_3_4 (реєструється в getRoomDatabase)
     ],
 )
 @ConstructedBy(KeyForgeDatabaseConstructor::class)
@@ -48,9 +49,10 @@ expect object KeyForgeDatabaseConstructor : RoomDatabaseConstructor<KeyForgeData
 /** Платформна частина — лише розташування файлу БД (androidMain / iosMain / jvmMain). */
 internal expect fun getDatabaseBuilder(): RoomDatabase.Builder<KeyForgeDatabase>
 
-/** Спільна конфігурація: bundled SQLite драйвер + запити на Dispatchers.IO. */
+/** Спільна конфігурація: ручні міграції + bundled SQLite драйвер + запити на Dispatchers.IO. */
 internal fun getRoomDatabase(builder: RoomDatabase.Builder<KeyForgeDatabase>): KeyForgeDatabase =
     builder
+        .addMigrations(MIGRATION_3_4)
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()

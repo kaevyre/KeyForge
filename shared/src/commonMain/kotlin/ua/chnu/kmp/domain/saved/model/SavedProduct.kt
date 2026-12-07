@@ -12,8 +12,14 @@ data class SavedProduct(
     val isCustomizable: Boolean,
     val isActive: Boolean,
     val savedAt: Long,
-    val note: String?,
-)
+    /** v4: нотатка зберігається у двох стовпцях — заголовок (перший рядок) і текст. */
+    val noteTitle: String?,
+    val noteBody: String?,
+) {
+    /** Повний текст нотатки для редагування: заголовок + текст з нового рядка. */
+    val note: String?
+        get() = noteTitle?.let { listOfNotNull(it, noteBody).joinToString("\n") }
+}
 
 /** Бренд і кількість збережених товарів (результат 1:N запиту). */
 data class SavedBrand(

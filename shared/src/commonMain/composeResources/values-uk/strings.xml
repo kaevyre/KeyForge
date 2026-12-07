@@ -157,7 +157,7 @@
     <string name="saved_note_add">Додати нотатку</string>
     <string name="saved_note_edit">Змінити нотатку</string>
     <string name="saved_note_title">Нотатка: %1$s</string>
-    <string name="saved_note_hint">Ваша нотатка (порожня = видалити)</string>
+    <string name="saved_note_hint">Перший рядок — заголовок, решта — текст (порожня = видалити)</string>
     <string name="saved_note_save">Зберегти</string>
     <string name="saved_note_cancel">Скасувати</string>
     <string name="saved_all">Усі · %1$d</string>

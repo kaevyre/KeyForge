@@ -40,7 +40,8 @@ internal class RoomSavedProductsRepository(
                     isCustomizable = product.isCustomizable,
                     isActive = product.isActive,
                     savedAt = product.savedAt,
-                    note = note?.text,
+                    noteTitle = note?.title,
+                    noteBody = note?.body,
                 )
             }
         }
@@ -74,7 +75,10 @@ internal class RoomSavedProductsRepository(
         if (trimmed.isEmpty()) {
             noteDao.deleteById(productId)
         } else {
-            noteDao.insert(ProductNoteEntity(productId = productId, text = trimmed, updatedAt = now()))
+            // Те саме правило, що й у MIGRATION_3_4: перший рядок — заголовок, решта — текст
+            val title = trimmed.substringBefore('\n').trim()
+            val body = trimmed.substringAfter('\n', missingDelimiterValue = "").trim().ifEmpty { null }
+            noteDao.insert(ProductNoteEntity(productId = productId, title = title, body = body, updatedAt = now()))
         }
     }
 

@@ -157,7 +157,7 @@
     <string name="saved_note_add">Add note</string>
     <string name="saved_note_edit">Edit note</string>
     <string name="saved_note_title">Note: %1$s</string>
-    <string name="saved_note_hint">Your note (empty = delete)</string>
+    <string name="saved_note_hint">First line is the title, the rest is the text (empty = delete)</string>
     <string name="saved_note_save">Save</string>
     <string name="saved_note_cancel">Cancel</string>
     <string name="saved_all">All · %1$d</string>

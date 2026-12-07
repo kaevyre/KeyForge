@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -203,9 +204,16 @@ private fun SavedRow(product: SavedProduct, onEditNote: () -> Unit, onRemove: ()
                     )
                 }
             }
-            product.note?.let { note ->
+            product.noteTitle?.let { title ->
                 Text(
-                    text = note,
+                    text = title,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.body,
+                )
+            }
+            product.noteBody?.let { body ->
+                Text(
+                    text = body,
                     style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
                     color = colors.body,
                 )
