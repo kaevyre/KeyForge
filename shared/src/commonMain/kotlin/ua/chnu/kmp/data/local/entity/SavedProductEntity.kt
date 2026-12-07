@@ -1,0 +1,50 @@
+package ua.chnu.kmp.data.local.entity
+
+import androidx.room3.ColumnInfo
+import androidx.room3.Entity
+import androidx.room3.ForeignKey
+import androidx.room3.Index
+import androidx.room3.PrimaryKey
+
+/**
+ * Товар, збережений користувачем із каталогу (JSON `/api/products`).
+ *
+ * NOTE (для лаби 10, міграції): колонки `is_active` та `slug` з JSON навмисно
+ * НЕ збережено — їх буде додано наступною міграцією схеми.
+ */
+@Entity(
+    tableName = "saved_products",
+    foreignKeys = [
+        ForeignKey(
+            entity = BrandEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["brand_id"],
+        ),
+    ],
+    indices = [Index(value = ["brand_id"])],
+)
+data class SavedProductEntity(
+    @PrimaryKey
+    val id: Long,
+
+    val sku: String,
+
+    val name: String,
+
+    @ColumnInfo(name = "product_type")
+    val productType: String,
+
+    @ColumnInfo(name = "brand_id")
+    val brandId: Long,
+
+    @ColumnInfo(name = "base_price")
+    val basePrice: Double,
+
+    val stock: Int,
+
+    @ColumnInfo(name = "is_customizable")
+    val isCustomizable: Boolean,
+
+    @ColumnInfo(name = "saved_at")
+    val savedAt: Long,
+)
