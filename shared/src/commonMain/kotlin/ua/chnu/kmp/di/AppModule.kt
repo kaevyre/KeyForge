@@ -16,6 +16,18 @@ import ua.chnu.kmp.data.catalog.LocalProductRepository
 import ua.chnu.kmp.data.common.createHttpClient
 import ua.chnu.kmp.data.products.ProductsApi
 import ua.chnu.kmp.data.products.ProductsRepositoryImpl
+import ua.chnu.kmp.data.local.KeyForgeDatabase
+import ua.chnu.kmp.data.local.getDatabaseBuilder
+import ua.chnu.kmp.data.local.getRoomDatabase
+import ua.chnu.kmp.data.saved.RoomSavedProductsRepository
+import ua.chnu.kmp.domain.saved.ObserveSavedBrandsUseCase
+import ua.chnu.kmp.domain.saved.ObserveSavedIdsUseCase
+import ua.chnu.kmp.domain.saved.ObserveSavedProductsUseCase
+import ua.chnu.kmp.domain.saved.RemoveSavedProductUseCase
+import ua.chnu.kmp.domain.saved.SavedProductsRepository
+import ua.chnu.kmp.domain.saved.ToggleSavedProductUseCase
+import ua.chnu.kmp.domain.saved.UpdateProductNoteUseCase
+import ua.chnu.kmp.presentation.saved.SavedViewModel
 import ua.chnu.kmp.data.settings.AppPreferencesRepository
 import ua.chnu.kmp.domain.auth.AuthRepository
 import ua.chnu.kmp.domain.auth.CheckSessionUseCase
@@ -66,6 +78,21 @@ val domainModule = module {
     factoryOf(::GetProductsPageUseCase)
     factoryOf(::ChangeLanguageUseCase)
     factoryOf(::ObtainLanguageUseCase)
+    factoryOf(::ObserveSavedIdsUseCase)
+    factoryOf(::ObserveSavedProductsUseCase)
+    factoryOf(::ObserveSavedBrandsUseCase)
+    factoryOf(::ToggleSavedProductUseCase)
+    factoryOf(::RemoveSavedProductUseCase)
+    factoryOf(::UpdateProductNoteUseCase)
+}
+
+/** Lab 9: один екземпляр Room-бази на весь застосунок (single). */
+val databaseModule = module {
+    single<KeyForgeDatabase> { getRoomDatabase(getDatabaseBuilder()) }
+    single { get<KeyForgeDatabase>().brandDao() }
+    single { get<KeyForgeDatabase>().savedProductDao() }
+    single { get<KeyForgeDatabase>().productNoteDao() }
+    singleOf(::RoomSavedProductsRepository) { bind<SavedProductsRepository>() }
 }
 
 val dataModule = module {
@@ -83,13 +110,14 @@ val dataModule = module {
 }
 
 val appModule = module {
-    includes(networkModule, domainModule, dataModule)
+    includes(networkModule, domainModule, dataModule, databaseModule)
     viewModelOf(::RootViewModel)
     viewModelOf(::MainViewModel)
     viewModelOf(::OnboardingViewModel)
     viewModelOf(::LoginViewModel)
     viewModelOf(::RegisterViewModel)
     viewModelOf(::ProductsViewModel)
+    viewModelOf(::SavedViewModel)
     viewModelOf(::BuilderViewModel)
     viewModelOf(::CartViewModel)
     viewModelOf(::SettingsViewModel)

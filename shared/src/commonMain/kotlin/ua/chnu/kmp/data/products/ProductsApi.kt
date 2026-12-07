@@ -14,6 +14,7 @@ internal data class ProductDto(
     val sku: String = "",
     val name: String = "",
     val productType: String = "",
+    val brandId: Long = 0,
     val brandName: String? = null,
     val basePrice: Double = 0.0,
     val stock: Int = 0,

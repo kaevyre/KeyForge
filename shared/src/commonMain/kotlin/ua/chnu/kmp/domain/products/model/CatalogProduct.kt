@@ -5,6 +5,7 @@ data class CatalogProduct(
     val sku: String,
     val name: String,
     val productType: String,
+    val brandId: Long,
     val brandName: String?,
     val basePrice: Double,
     val stock: Int,

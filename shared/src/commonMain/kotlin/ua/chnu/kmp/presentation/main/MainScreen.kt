@@ -44,6 +44,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import ua.chnu.kmp.presentation.builder.BuilderScreen
 import ua.chnu.kmp.presentation.cart.CartScreen
 import ua.chnu.kmp.presentation.products.ProductsScreen
+import ua.chnu.kmp.presentation.saved.SavedScreen
 import ua.chnu.kmp.presentation.settings.SettingsScreen
 import ua.chnu.kmp.presentation.theme.RetroTheme
 import ua.chnu.kmp.presentation.ui.ObserveEvents
@@ -58,9 +59,12 @@ import ua.chnu.kmp.resources.nav_builder
 import ua.chnu.kmp.resources.nav_cart
 import ua.chnu.kmp.resources.nav_home
 import ua.chnu.kmp.resources.nav_settings
+import ua.chnu.kmp.resources.nav_saved
+import ua.chnu.kmp.resources.ic_bookmark
 
 enum class MainTab(val label: StringResource, val icon: DrawableResource) {
     HOME(Res.string.nav_home, Res.drawable.ic_home),
+    SAVED(Res.string.nav_saved, Res.drawable.ic_bookmark),
     BUILDER(Res.string.nav_builder, Res.drawable.ic_sliders),
     CART(Res.string.nav_cart, Res.drawable.ic_cart),
     SETTINGS(Res.string.nav_settings, Res.drawable.ic_settings),
@@ -103,6 +107,7 @@ fun MainScreen(
                     onOpenCart = { viewModel.selectTab(MainTab.CART) },
                     onNavigateToLogin = onNavigateToLogin,
                 )
+                MainTab.SAVED -> SavedScreen()
                 MainTab.BUILDER -> BuilderScreen(
                     snackbarHostState = snackbarHostState,
                     onBack = { viewModel.selectTab(MainTab.HOME) },

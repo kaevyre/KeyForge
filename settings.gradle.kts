@@ -35,4 +35,5 @@ plugins {
 include(":androidApp")
 include(":desktopApp")
 include(":shared")
-include(":webApp")
+// Lab 9: web-таргети вимкнено — Room + BundledSQLiteDriver працюють лише на Android / iOS / JVM.
+// include(":webApp")

@@ -29,6 +29,7 @@ private fun ProductDto.toDomain() = CatalogProduct(
     sku = sku,
     name = name,
     productType = productType,
+    brandId = brandId,
     brandName = brandName,
     basePrice = basePrice,
     stock = stock,

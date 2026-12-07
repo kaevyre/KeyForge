@@ -142,4 +142,23 @@
     <string name="error_email_invalid">Enter a valid email</string>
     <string name="error_register_password_invalid">Password: at least 8 characters, upper and lower case letters and a digit, no spaces</string>
     <string name="register_error_rejected">Username or email is already taken, or the password is too weak</string>
+    <!-- Lab 9: saved products (Room) -->
+    <string name="nav_saved">Saved</string>
+    <string name="cd_save">Save to device</string>
+    <string name="cd_unsave">Remove from saved</string>
+    <string name="saved_added">Saved: %1$s</string>
+    <string name="saved_removed">Removed: %1$s</string>
+    <string name="saved_save_action">Save offline</string>
+    <string name="saved_remove_action">Remove from saved</string>
+    <string name="saved_subtitle">From the local database</string>
+    <string name="saved_title">Saved</string>
+    <string name="saved_count">Saved items: %1$d</string>
+    <string name="saved_empty">Nothing saved yet. Tap the bookmark next to a product in the catalog.</string>
+    <string name="saved_note_add">Add note</string>
+    <string name="saved_note_edit">Edit note</string>
+    <string name="saved_note_title">Note: %1$s</string>
+    <string name="saved_note_hint">Your note (empty = delete)</string>
+    <string name="saved_note_save">Save</string>
+    <string name="saved_note_cancel">Cancel</string>
+    <string name="saved_all">All · %1$d</string>
 </resources>

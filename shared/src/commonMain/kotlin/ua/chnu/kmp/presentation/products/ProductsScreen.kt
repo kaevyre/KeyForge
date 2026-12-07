@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -87,6 +88,14 @@ import ua.chnu.kmp.resources.home_title
 import ua.chnu.kmp.resources.ic_back
 import ua.chnu.kmp.resources.ic_cart
 import ua.chnu.kmp.resources.ic_package
+import ua.chnu.kmp.resources.ic_bookmark
+import ua.chnu.kmp.resources.ic_bookmark_filled
+import ua.chnu.kmp.resources.cd_save
+import ua.chnu.kmp.resources.cd_unsave
+import ua.chnu.kmp.resources.saved_added
+import ua.chnu.kmp.resources.saved_removed
+import ua.chnu.kmp.resources.saved_save_action
+import ua.chnu.kmp.resources.saved_remove_action
 
 @Composable
 fun ProductsScreen(
@@ -104,10 +113,16 @@ fun ProductsScreen(
                 snackbarHostState.currentSnackbarData?.dismiss()
                 snackbarHostState.showSnackbar(getString(environment, Res.string.catalog_added, event.productName))
             }
+            is ProductsEvent.SavedChanged -> scope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                val message = if (event.saved) Res.string.saved_added else Res.string.saved_removed
+                snackbarHostState.showSnackbar(getString(environment, message, event.productName))
+            }
         }
     }
     val lazyItems = viewModel.products.collectAsLazyPagingItems()
     val selected by viewModel.selected.collectAsStateWithLifecycle()
+    val savedIds by viewModel.savedIds.collectAsStateWithLifecycle()
     val twoPane = isTwoPaneLayout()
     Column(Modifier.fillMaxSize()) {
         Header(cartCount = cartCount, onOpenCart = onOpenCart, onRefresh = { lazyItems.refresh() })
@@ -115,18 +130,32 @@ fun ProductsScreen(
             if (twoPane) {
                 Row(Modifier.fillMaxSize()) {
                     Box(Modifier.weight(0.42f).fillMaxHeight()) {
-                        ProductList(lazyItems, selected?.id, viewModel::onSelect, onNavigateToLogin)
+                        ProductList(lazyItems, selected?.id, savedIds, viewModel::onSelect, viewModel::onToggleSaved, onNavigateToLogin)
                     }
                     Box(Modifier.weight(0.58f).fillMaxHeight()) {
-                        ProductDetails(selected, showBack = false, onBack = viewModel::onClearSelection, onAddToCart = viewModel::onAddToCart)
+                        ProductDetails(
+                            product = selected,
+                            isSaved = selected?.let { it.id in savedIds } == true,
+                            showBack = false,
+                            onBack = viewModel::onClearSelection,
+                            onAddToCart = viewModel::onAddToCart,
+                            onToggleSaved = viewModel::onToggleSaved,
+                        )
                     }
                 }
             } else {
                 val current = selected
                 if (current == null) {
-                    ProductList(lazyItems, null, viewModel::onSelect, onNavigateToLogin)
+                    ProductList(lazyItems, null, savedIds, viewModel::onSelect, viewModel::onToggleSaved, onNavigateToLogin)
                 } else {
-                    ProductDetails(current, showBack = true, onBack = viewModel::onClearSelection, onAddToCart = viewModel::onAddToCart)
+                    ProductDetails(
+                        product = current,
+                        isSaved = current.id in savedIds,
+                        showBack = true,
+                        onBack = viewModel::onClearSelection,
+                        onAddToCart = viewModel::onAddToCart,
+                        onToggleSaved = viewModel::onToggleSaved,
+                    )
                 }
             }
         }
@@ -165,7 +194,9 @@ private fun Header(cartCount: Int, onOpenCart: () -> Unit, onRefresh: () -> Unit
 private fun ProductList(
     lazyItems: LazyPagingItems<CatalogProduct>,
     selectedId: Long?,
+    savedIds: Set<Long>,
     onSelect: (CatalogProduct) -> Unit,
+    onToggleSaved: (CatalogProduct) -> Unit,
     onNavigateToLogin: () -> Unit,
 ) {
     val refresh = lazyItems.loadState.refresh
@@ -202,7 +233,13 @@ private fun ProductList(
                     key = lazyItems.itemKey { it.id },
                 ) { index ->
                     lazyItems[index]?.let { product ->
-                        ProductRow(product, selected = product.id == selectedId, onClick = { onSelect(product) })
+                        ProductRow(
+                            product = product,
+                            selected = product.id == selectedId,
+                            saved = product.id in savedIds,
+                            onClick = { onSelect(product) },
+                            onToggleSaved = { onToggleSaved(product) },
+                        )
                     }
                 }
                 when (append) {
@@ -222,7 +259,13 @@ private fun ProductList(
 }
 
 @Composable
-private fun ProductRow(product: CatalogProduct, selected: Boolean, onClick: () -> Unit) {
+private fun ProductRow(
+    product: CatalogProduct,
+    selected: Boolean,
+    saved: Boolean,
+    onClick: () -> Unit,
+    onToggleSaved: () -> Unit,
+) {
     val colors = RetroTheme.colors
     Keycap(
         modifier = Modifier.fillMaxWidth(),
@@ -247,12 +290,37 @@ private fun ProductRow(product: CatalogProduct, selected: Boolean, onClick: () -
                 )
             }
             Text(formatUah(product.basePrice.roundToInt()), style = MaterialTheme.typography.labelLarge)
+            SaveToggle(saved = saved, onToggle = onToggleSaved)
         }
     }
 }
 
+/** Іконка збереження у БД: контурна — не збережено, заповнена — збережено. */
 @Composable
-private fun ProductDetails(product: CatalogProduct?, showBack: Boolean, onBack: () -> Unit, onAddToCart: (CatalogProduct) -> Unit) {
+private fun SaveToggle(saved: Boolean, onToggle: () -> Unit) {
+    val label = stringResource(if (saved) Res.string.cd_unsave else Res.string.cd_save)
+    IconButton(
+        onClick = onToggle,
+        modifier = Modifier.size(40.dp).semantics { contentDescription = label },
+    ) {
+        Icon(
+            painter = painterResource(if (saved) Res.drawable.ic_bookmark_filled else Res.drawable.ic_bookmark),
+            contentDescription = null,
+            tint = if (saved) RetroTheme.colors.rust else RetroTheme.colors.muted,
+            modifier = Modifier.size(24.dp),
+        )
+    }
+}
+
+@Composable
+private fun ProductDetails(
+    product: CatalogProduct?,
+    isSaved: Boolean,
+    showBack: Boolean,
+    onBack: () -> Unit,
+    onAddToCart: (CatalogProduct) -> Unit,
+    onToggleSaved: (CatalogProduct) -> Unit,
+) {
     val colors = RetroTheme.colors
     if (product == null) {
         CenteredBox {
@@ -291,6 +359,25 @@ private fun ProductDetails(product: CatalogProduct?, showBack: Boolean, onBack: 
             depth = 5.dp,
         ) {
             Text(stringResource(Res.string.builder_add), style = MaterialTheme.typography.titleMedium)
+        }
+        Keycap(
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            onClick = { onToggleSaved(product) },
+            selected = isSaved,
+            depth = 4.dp,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(
+                    painter = painterResource(if (isSaved) Res.drawable.ic_bookmark_filled else Res.drawable.ic_bookmark),
+                    contentDescription = null,
+                    tint = if (isSaved) colors.rust else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(22.dp),
+                )
+                Text(
+                    stringResource(if (isSaved) Res.string.saved_remove_action else Res.string.saved_save_action),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            }
         }
         Keycap(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), depth = 4.dp) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
