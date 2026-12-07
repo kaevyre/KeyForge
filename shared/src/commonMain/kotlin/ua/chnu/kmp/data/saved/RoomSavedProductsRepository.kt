@@ -38,6 +38,7 @@ internal class RoomSavedProductsRepository(
                     basePrice = product.basePrice,
                     stock = product.stock,
                     isCustomizable = product.isCustomizable,
+                    isActive = product.isActive,
                     savedAt = product.savedAt,
                     note = note?.text,
                 )
@@ -87,6 +88,7 @@ internal class RoomSavedProductsRepository(
         stock = stock,
         isCustomizable = isCustomizable,
         savedAt = savedAt,
+        isActive = isActive,
     )
 
     @OptIn(ExperimentalTime::class)

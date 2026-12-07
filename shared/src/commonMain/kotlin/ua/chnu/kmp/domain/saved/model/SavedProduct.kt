@@ -10,6 +10,7 @@ data class SavedProduct(
     val basePrice: Double,
     val stock: Int,
     val isCustomizable: Boolean,
+    val isActive: Boolean,
     val savedAt: Long,
     val note: String?,
 )

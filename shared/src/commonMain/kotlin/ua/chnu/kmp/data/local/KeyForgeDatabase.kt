@@ -1,5 +1,6 @@
 package ua.chnu.kmp.data.local
 
+import androidx.room3.AutoMigration
 import androidx.room3.ConstructedBy
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
@@ -22,8 +23,12 @@ const val DATABASE_FILE_NAME = "keyforge.db"
         SavedProductEntity::class,
         ProductNoteEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    autoMigrations = [
+        // 1 -> 2: saved_products.is_active (NOT NULL DEFAULT 1)
+        AutoMigration(from = 1, to = 2),
+    ],
 )
 @ConstructedBy(KeyForgeDatabaseConstructor::class)
 abstract class KeyForgeDatabase : RoomDatabase() {
