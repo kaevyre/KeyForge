@@ -51,6 +51,30 @@ class MigrationTest {
         }
         connection.close()
     }
+
+    /** 2 -> 3: дані збереглися в перейменованому стовпці, нотатки (FK на saved_products) не зникли. */
+    @Test
+    fun migrate2To3_keepsDataInRenamedColumn() = runTest {
+        helper.createDatabase(2).apply {
+            insertV1Data()
+            execSQL("UPDATE saved_products SET is_active = 0 WHERE id = 20")
+            close()
+        }
+
+        val connection = helper.runMigrationsAndValidate(3)
+
+        connection.querySingleRow("SELECT stock_quantity, is_active FROM saved_products WHERE id = 10") {
+            assertEquals(5, getLong(0))
+            assertEquals(1, getLong(1))
+        }
+        connection.querySingleRow("SELECT stock_quantity, is_active FROM saved_products WHERE id = 20") {
+            assertEquals(0, getLong(0))
+            assertEquals(0, getLong(1))
+        }
+        // Room перестворює saved_products — дочірні рядки product_notes мають залишитися
+        connection.querySingleRow("SELECT COUNT(*) FROM product_notes") { assertEquals(2, getLong(0)) }
+        connection.close()
+    }
 }
 
 /** Дані «версії 1»: бренд, 2 товари, нотатка (одно- і багаторядкова). */

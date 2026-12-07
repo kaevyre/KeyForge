@@ -11,6 +11,7 @@ import androidx.room3.PrimaryKey
  *
  * Lab 10, версія 2: додано обов'язковий стовпець `is_active` (DEFAULT 1) —
  * автоматична міграція 1 → 2, старі рядки отримують значення за замовчуванням.
+ * Lab 10, версія 3: `stock` перейменовано на `stock_quantity` (AutoMigrationSpec, див. Migrations.kt).
  */
 @Entity(
     tableName = "saved_products",
@@ -40,7 +41,8 @@ data class SavedProductEntity(
     @ColumnInfo(name = "base_price")
     val basePrice: Double,
 
-    val stock: Int,
+    @ColumnInfo(name = "stock_quantity")
+    val stockQuantity: Int,
 
     @ColumnInfo(name = "is_customizable")
     val isCustomizable: Boolean,

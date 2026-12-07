@@ -23,11 +23,13 @@ const val DATABASE_FILE_NAME = "keyforge.db"
         SavedProductEntity::class,
         ProductNoteEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
     autoMigrations = [
         // 1 -> 2: saved_products.is_active (NOT NULL DEFAULT 1)
         AutoMigration(from = 1, to = 2),
+        // 2 -> 3: saved_products.stock -> stock_quantity (перейменування потребує spec)
+        AutoMigration(from = 2, to = 3, spec = Migration2To3::class),
     ],
 )
 @ConstructedBy(KeyForgeDatabaseConstructor::class)
