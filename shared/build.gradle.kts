@@ -89,6 +89,11 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.koin.test)
         }
+        // Lab 10: тести міграцій (MigrationTestHelper читає shared/schemas/*.json)
+        jvmTest.dependencies {
+            implementation(libs.androidx.room3.testing)
+            implementation(libs.kotlinx.coroutines.test)
+        }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
         }

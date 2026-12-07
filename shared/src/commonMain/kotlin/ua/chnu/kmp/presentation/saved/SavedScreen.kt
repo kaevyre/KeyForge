@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,6 +46,7 @@ import ua.chnu.kmp.presentation.ui.components.Keycap
 import ua.chnu.kmp.presentation.ui.formatUah
 import ua.chnu.kmp.resources.Res
 import ua.chnu.kmp.resources.cd_unsave
+import ua.chnu.kmp.resources.detail_inactive
 import ua.chnu.kmp.resources.ic_bookmark_filled
 import ua.chnu.kmp.resources.saved_all
 import ua.chnu.kmp.resources.saved_count
@@ -180,6 +182,14 @@ private fun SavedRow(product: SavedProduct, onEditNote: () -> Unit, onRemove: ()
                         color = colors.muted,
                         maxLines = 1,
                     )
+                    // Lab 10 (v2): стовпець is_active
+                    if (!product.isActive) {
+                        Text(
+                            text = stringResource(Res.string.detail_inactive),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.rust,
+                        )
+                    }
                 }
                 Text(formatUah(product.basePrice.roundToInt()), style = MaterialTheme.typography.labelLarge)
                 IconButton(
@@ -194,9 +204,16 @@ private fun SavedRow(product: SavedProduct, onEditNote: () -> Unit, onRemove: ()
                     )
                 }
             }
-            product.note?.let { note ->
+            product.noteTitle?.let { title ->
                 Text(
-                    text = note,
+                    text = title,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.body,
+                )
+            }
+            product.noteBody?.let { body ->
+                Text(
+                    text = body,
                     style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
                     color = colors.body,
                 )

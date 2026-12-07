@@ -36,10 +36,12 @@ internal class RoomSavedProductsRepository(
                     productType = product.productType,
                     brandName = brandNames[product.brandId] ?: UNKNOWN_BRAND,
                     basePrice = product.basePrice,
-                    stock = product.stock,
+                    stock = product.stockQuantity,
                     isCustomizable = product.isCustomizable,
+                    isActive = product.isActive,
                     savedAt = product.savedAt,
-                    note = note?.text,
+                    noteTitle = note?.title,
+                    noteBody = note?.body,
                 )
             }
         }
@@ -73,7 +75,10 @@ internal class RoomSavedProductsRepository(
         if (trimmed.isEmpty()) {
             noteDao.deleteById(productId)
         } else {
-            noteDao.insert(ProductNoteEntity(productId = productId, text = trimmed, updatedAt = now()))
+            // Те саме правило, що й у MIGRATION_3_4: перший рядок — заголовок, решта — текст
+            val title = trimmed.substringBefore('\n').trim()
+            val body = trimmed.substringAfter('\n', missingDelimiterValue = "").trim().ifEmpty { null }
+            noteDao.insert(ProductNoteEntity(productId = productId, title = title, body = body, updatedAt = now()))
         }
     }
 
@@ -84,9 +89,10 @@ internal class RoomSavedProductsRepository(
         productType = productType,
         brandId = brandId,
         basePrice = basePrice,
-        stock = stock,
+        stockQuantity = stock,
         isCustomizable = isCustomizable,
         savedAt = savedAt,
+        isActive = isActive,
     )
 
     @OptIn(ExperimentalTime::class)
