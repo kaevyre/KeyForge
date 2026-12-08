@@ -8,9 +8,6 @@ import kotlinx.coroutines.flow.map
 import ua.chnu.kmp.data.local.dao.BrandDao
 import ua.chnu.kmp.data.local.dao.ProductNoteDao
 import ua.chnu.kmp.data.local.dao.SavedProductDao
-import ua.chnu.kmp.data.local.entity.BrandEntity
-import ua.chnu.kmp.data.local.entity.ProductNoteEntity
-import ua.chnu.kmp.data.local.entity.SavedProductEntity
 import ua.chnu.kmp.domain.products.model.CatalogProduct
 import ua.chnu.kmp.domain.saved.SavedProductsRepository
 import ua.chnu.kmp.domain.saved.model.SavedBrand
@@ -28,28 +25,12 @@ internal class RoomSavedProductsRepository(
     override fun observeSavedProducts(): Flow<List<SavedProduct>> =
         combine(productDao.observeSavedWithNote(), brandDao.observeAll()) { saved, brands ->
             val brandNames = brands.associate { it.id to it.name }
-            saved.map { (product, note) ->
-                SavedProduct(
-                    id = product.id,
-                    sku = product.sku,
-                    name = product.name,
-                    productType = product.productType,
-                    brandName = brandNames[product.brandId] ?: UNKNOWN_BRAND,
-                    basePrice = product.basePrice,
-                    stock = product.stockQuantity,
-                    isCustomizable = product.isCustomizable,
-                    isActive = product.isActive,
-                    savedAt = product.savedAt,
-                    noteTitle = note?.title,
-                    noteBody = note?.body,
-                )
-            }
+            saved.map { it.toDomain(brandName = brandNames[it.product.brandId] ?: UNKNOWN_BRAND) }
         }
 
     override fun observeBrands(): Flow<List<SavedBrand>> =
         brandDao.observeBrandsWithProducts().map { list ->
-            list.filter { it.products.isNotEmpty() }
-                .map { SavedBrand(id = it.brand.id, name = it.brand.name, productCount = it.products.size) }
+            list.filter { it.products.isNotEmpty() }.map { it.toDomain() }
         }
 
     override suspend fun toggle(product: CatalogProduct): Boolean =
@@ -58,7 +39,7 @@ internal class RoomSavedProductsRepository(
             false
         } else {
             // Спочатку батьківський запис (brands), потім дочірній (saved_products) — через FK.
-            brandDao.insert(BrandEntity(id = product.brandId, name = product.brandName ?: UNKNOWN_BRAND))
+            brandDao.insert(product.toBrandEntity())
             productDao.insert(product.toEntity(savedAt = now()))
             true
         }
@@ -71,34 +52,10 @@ internal class RoomSavedProductsRepository(
     }
 
     override suspend fun updateNote(productId: Long, text: String) {
-        val trimmed = text.trim()
-        if (trimmed.isEmpty()) {
-            noteDao.deleteById(productId)
-        } else {
-            // Те саме правило, що й у MIGRATION_3_4: перший рядок — заголовок, решта — текст
-            val title = trimmed.substringBefore('\n').trim()
-            val body = trimmed.substringAfter('\n', missingDelimiterValue = "").trim().ifEmpty { null }
-            noteDao.insert(ProductNoteEntity(productId = productId, title = title, body = body, updatedAt = now()))
-        }
+        val note = text.toNoteEntity(productId = productId, updatedAt = now())
+        if (note == null) noteDao.deleteById(productId) else noteDao.insert(note)
     }
-
-    private fun CatalogProduct.toEntity(savedAt: Long) = SavedProductEntity(
-        id = id,
-        sku = sku,
-        name = name,
-        productType = productType,
-        brandId = brandId,
-        basePrice = basePrice,
-        stockQuantity = stock,
-        isCustomizable = isCustomizable,
-        savedAt = savedAt,
-        isActive = isActive,
-    )
 
     @OptIn(ExperimentalTime::class)
     private fun now(): Long = Clock.System.now().toEpochMilliseconds()
-
-    private companion object {
-        const val UNKNOWN_BRAND = "—"
-    }
 }

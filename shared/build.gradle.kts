@@ -44,6 +44,12 @@ kotlin {
        withHostTest {
            isIncludeAndroidResources = true
        }
+       // Lab 11: instrumental-тести (androidDeviceTest) — запускаються на емуляторі/пристрої
+       withDeviceTestBuilder {
+           sourceSetTreeName = "test"
+       }.configure {
+           instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+       }
     }
     
     sourceSets {
@@ -88,11 +94,17 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.koin.test)
+            // Lab 11: runTest, Dispatchers.setMain для тестів ViewModel
+            implementation(libs.kotlinx.coroutines.test)
         }
         // Lab 10: тести міграцій (MigrationTestHelper читає shared/schemas/*.json)
         jvmTest.dependencies {
             implementation(libs.androidx.room3.testing)
-            implementation(libs.kotlinx.coroutines.test)
+        }
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.androidx.test.runner)
+            implementation(libs.androidx.test.core)
+            implementation(libs.androidx.testExt.junit)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
